@@ -1,0 +1,65 @@
+{% extends 'gym/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Gym dashboard</h1>
+        <p class="text-body-secondary mb-0">A quick overview of your membership business.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'gym:member_create' %}">Register a member</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-body-secondary mb-1">Registered members</p>
+                <p class="display-6 fw-semibold mb-3">{{ member_count }}</p>
+                <a href="{% url 'gym:member_list' %}">View members</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-body-secondary mb-1">Membership plans</p>
+                <p class="display-6 fw-semibold mb-3">{{ plan_count }}</p>
+                <a href="{% url 'gym:membership_type_list' %}">View plans</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0">Recently registered</h2>
+        <a href="{% url 'gym:member_list' %}">All members</a>
+    </div>
+    {% if recent_members %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>Name</th><th>Plan</th><th>Joined</th><th>City</th></tr>
+                </thead>
+                <tbody>
+                    {% for member in recent_members %}
+                        <tr>
+                            <td>{{ member.name }}</td>
+                            <td>{{ member.membership_type.name }}</td>
+                            <td>{{ member.joined_on|date:"M j, Y" }}</td>
+                            <td>{{ member.city }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card-body">
+            <p class="mb-2">No members have been registered yet.</p>
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'gym:member_create' %}">Add your first member</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

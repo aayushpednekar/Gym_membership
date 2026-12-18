@@ -1,0 +1,65 @@
+{% extends 'gym/base.html' %}
+
+{% block title %}Members{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Members</h1>
+        <p class="text-body-secondary mb-0">Search and manage gym memberships.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'gym:member_create' %}">Add member</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+    <div class="col-sm-8 col-md-6">
+        <label class="visually-hidden" for="member-search">Search members</label>
+        <input class="form-control" id="member-search" type="search" name="q" value="{{ query }}" placeholder="Name, email, phone, city or plan">
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-secondary" type="submit">Search</button>
+        {% if query %}<a class="btn btn-link" href="{% url 'gym:member_list' %}">Clear</a>{% endif %}
+    </div>
+</form>
+
+<div class="card">
+    {% if members %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th><th>Membership plan</th><th>Contact</th><th>Joined</th><th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in members %}
+                        <tr>
+                            <td>
+                                <span class="fw-semibold">{{ member.name }}</span>
+                                <span class="d-block text-body-secondary small">{{ member.age }} · {{ member.city }}</span>
+                            </td>
+                            <td>{{ member.membership_type.name }}</td>
+                            <td>
+                                {% if member.email %}<span class="d-block">{{ member.email }}</span>{% endif %}
+                                {% if member.phone %}<span class="text-body-secondary">{{ member.phone }}</span>{% endif %}
+                                {% if not member.email and not member.phone %}<span class="text-body-secondary">—</span>{% endif %}
+                            </td>
+                            <td>{{ member.joined_on|date:"M j, Y" }}</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary" href="{% url 'gym:member_update' member.pk %}">Edit</a>
+                                <a class="btn btn-sm btn-outline-danger" href="{% url 'gym:member_delete' member.pk %}">Remove</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card-body text-center py-5">
+            <h2 class="h5">{% if query %}No matching members{% else %}No members yet{% endif %}</h2>
+            <p class="text-body-secondary">{% if query %}Try a different search term.{% else %}Add a member to get started.{% endif %}</p>
+            {% if not query %}<a class="btn btn-primary" href="{% url 'gym:member_create' %}">Add member</a>{% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
